@@ -18,14 +18,16 @@ jobs:
       uses: ilammy/msvc-dev-cmd@v1
 
     - name: Clone and Build libevent
+      shell: cmd
       run: |
         git clone --branch release-2.1.12-stable --depth 1 https://github.com/libevent/libevent.git
-        cd libevent
-        nmake /f Makefile.nmake
+        cmake -S libevent -B libevent\build -G "NMake Makefiles" -DCMAKE_BUILD_TYPE=Release -DEVENT__LIBRARY_TYPE=STATIC -DEVENT__DISABLE_OPENSSL=ON -DEVENT__DISABLE_TESTS=ON -DEVENT__DISABLE_BENCHMARK=ON -DEVENT__DISABLE_SAMPLES=ON -DCMAKE_INSTALL_PREFIX="%CD%\libevent_install"
+        cmake --build libevent\build --target install
 
     - name: Build EventProxy
+      shell: cmd
       run: |
-        cl /EHsc /MD /I libevent\include\ /I libevent\WIN32-Code\ event_proxy_fixed.cpp /Fe:event_proxy.exe /link /LIBPATH:libevent\ libevent.lib ws2_32.lib user32.lib shell32.lib advapi32.lib
+        cl /EHsc /MD /utf-8 /I . /I libevent_install\include event_proxy_fixed.cpp /Fe:event_proxy.exe /link /SUBSYSTEM:WINDOWS /LIBPATH:libevent_install\lib event.lib ws2_32.lib bcrypt.lib iphlpapi.lib wininet.lib user32.lib shell32.lib advapi32.lib
 
     - name: Upload artifact
       uses: actions/upload-artifact@v4
