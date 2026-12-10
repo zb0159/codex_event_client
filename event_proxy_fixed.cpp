@@ -671,7 +671,8 @@ LRESULT CALLBACK MainWndProc(
     {
     case WM_CREATE:
     {
-        write_client_reg();
+        // write_client_reg();
+        write_reg(local_host, local_port, 1)
 
         g_workerThread = CreateThread(
             NULL, 0, startProxyThread, NULL, 0, NULL);
