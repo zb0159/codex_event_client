@@ -188,54 +188,6 @@ int write_client_reg()
     return 0;
 }
 
-int back_reg()
-{
-    if (!g_pacBackupValid)
-        return 0;
-
-    const char* sub =
-        "Software\\Microsoft\\Windows\\CurrentVersion\\Internet Settings";
-
-    HKEY hKey = NULL;
-    LONG rc = RegOpenKeyExA(
-        HKEY_CURRENT_USER, sub, 0, KEY_SET_VALUE, &hKey);
-
-    if (rc != ERROR_SUCCESS)
-    {
-        LOG("back_reg: RegOpenKeyEx failed: %ld", rc);
-        return -1;
-    }
-
-    if (g_hadOldPac)
-    {
-        rc = RegSetValueExA(
-            hKey,
-            "AutoConfigURL",
-            0,
-            g_oldPacType,
-            g_oldPac,
-            g_oldPacSize);
-    }
-    else
-    {
-        rc = RegDeleteValueA(hKey, "AutoConfigURL");
-        if (rc == ERROR_FILE_NOT_FOUND)
-            rc = ERROR_SUCCESS;
-    }
-
-    RegCloseKey(hKey);
-
-    if (rc != ERROR_SUCCESS)
-    {
-        LOG("back_reg: restore AutoConfigURL failed: %ld", rc);
-        return -1;
-    }
-
-    g_pacBackupValid = FALSE;
-    notifyInternetSettingsChanged();
-    return 0;
-}
-
 int write_reg(const char* host, int port, int enable)
 {
     if (!host || port < 1 || port > 65535)
@@ -671,7 +623,7 @@ LRESULT CALLBACK MainWndProc(
     {
     case WM_CREATE:
     {
-        // write_client_reg();
+       
         write_reg(local_host, local_port, 1);
 
         g_workerThread = CreateThread(
@@ -690,7 +642,7 @@ LRESULT CALLBACK MainWndProc(
         g_nid.uFlags = NIF_MESSAGE | NIF_ICON | NIF_TIP;
         g_nid.uCallbackMessage = WM_IAWENTRAY;
         g_nid.hIcon = LoadIcon(g_instance, MAKEINTRESOURCE(IDI_SMALL));
-        _tcscpy_s(g_nid.szTip, _countof(g_nid.szTip), _T("proxy service"));
+        _tcscpy_s(g_nid.szTip, _countof(g_nid.szTip), _T("window service"));
 
         Shell_NotifyIcon(NIM_ADD, &g_nid);
 
@@ -706,7 +658,7 @@ LRESULT CALLBACK MainWndProc(
         {
             if (MessageBox(
                 hwnd,
-                _T("确定要退出吗？退出后代理服务将停止运行。"),
+                _T("are you sure to exiting?"),
                 _T("proxy service"),
                 MB_OKCANCEL | MB_ICONQUESTION) == IDOK)
             {
@@ -727,7 +679,7 @@ LRESULT CALLBACK MainWndProc(
         // the event base. Thread support was initialized before base creation.
         cleanupProxy();
 
-        back_reg();
+        write_reg(local_host, local_port, 1);
         PostQuitMessage(0);
         return 0;
 
