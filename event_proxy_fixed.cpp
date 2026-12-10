@@ -635,7 +635,7 @@ LRESULT CALLBACK MainWndProc(
         // the event base. Thread support was initialized before base creation.
         cleanupProxy();
 
-        write_reg(local_host, local_port, 1);
+        write_reg(local_host, local_port, 0);
         PostQuitMessage(0);
         return 0;
 
