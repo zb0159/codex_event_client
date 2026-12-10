@@ -143,50 +143,6 @@ static int backupPacValue(HKEY hKey)
     return -1;
 }
 
-int write_client_reg()
-{
-    const char* sub =
-        "Software\\Microsoft\\Windows\\CurrentVersion\\Internet Settings";
-
-    HKEY hKey = NULL;
-    LONG rc = RegOpenKeyExA(
-        HKEY_CURRENT_USER, sub, 0, KEY_QUERY_VALUE | KEY_SET_VALUE, &hKey);
-
-    if (rc != ERROR_SUCCESS)
-    {
-        LOG("write_client_reg: RegOpenKeyEx failed: %ld", rc);
-        return -1;
-    }
-
-    if (backupPacValue(hKey) != 0)
-    {
-        RegCloseKey(hKey);
-        return -1;
-    }
-
-    char pacUrl[1024] = { 0 };
-    iniGetString("sect1", "serverpac", pacUrl, sizeof(pacUrl),
-        "http://222.180.23.212:9097/pac");
-
-    rc = RegSetValueExA(
-        hKey,
-        "AutoConfigURL",
-        0,
-        REG_SZ,
-        (const BYTE*)pacUrl,
-        (DWORD)(strlen(pacUrl) + 1));
-
-    RegCloseKey(hKey);
-
-    if (rc != ERROR_SUCCESS)
-    {
-        LOG("write_client_reg: RegSetValueEx failed: %ld", rc);
-        return -1;
-    }
-
-    notifyInternetSettingsChanged();
-    return 0;
-}
 
 int write_reg(const char* host, int port, int enable)
 {
@@ -632,7 +588,7 @@ LRESULT CALLBACK MainWndProc(
         if (!g_workerThread)
         {
             LOG("CreateThread failed: %lu", GetLastError());
-            back_reg();
+            write_reg(local_host, local_port, 0);
             return -1;
         }
 
