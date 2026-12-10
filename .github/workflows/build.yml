@@ -21,7 +21,7 @@ jobs:
       shell: cmd
       run: |
         git clone --branch release-2.1.12-stable --depth 1 https://github.com/libevent/libevent.git
-        cmake -S libevent -B libevent\build -G "NMake Makefiles" -DCMAKE_BUILD_TYPE=Release -DEVENT__LIBRARY_TYPE=STATIC -DEVENT__DISABLE_OPENSSL=ON -DEVENT__DISABLE_TESTS=ON -DEVENT__DISABLE_BENCHMARK=ON -DEVENT__DISABLE_SAMPLES=ON -DCMAKE_INSTALL_PREFIX="%CD%\libevent_install"
+        cmake -S libevent -B libevent\build -G "NMake Makefiles" -DCMAKE_POLICY_VERSION_MINIMUM=3.5 -DCMAKE_BUILD_TYPE=Release -DEVENT__LIBRARY_TYPE=STATIC -DEVENT__DISABLE_OPENSSL=ON -DEVENT__DISABLE_TESTS=ON -DEVENT__DISABLE_BENCHMARK=ON -DEVENT__DISABLE_SAMPLES=ON -DCMAKE_INSTALL_PREFIX="%CD%\libevent_install"
         cmake --build libevent\build --target install
 
     - name: Build EventProxy
